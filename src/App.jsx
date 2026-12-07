@@ -3,7 +3,6 @@ import {
   Mic,
   Square,
   Upload,
-  Sparkles,
   ArrowUpRight,
   ArrowRight,
   FlaskConical,
@@ -110,7 +109,7 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  // Step indicator: 1 = Add audio, 2 = Run analysis, 3 = Explore results
+  // Step indicator: 1 = Add audio, 2 = Run analysis, 3 = Completed
   const currentStep = result ? 3 : audioBlob ? 2 : 1;
 
   const setNewAudio = (blob, name) => {
@@ -216,7 +215,7 @@ export default function App() {
       const msg = err?.message || String(err);
       if (msg.toLowerCase().includes("quota")) {
         setError(
-          " GPU quota reached. Try again later or switch networks."
+          "Daily quota reached for your IP address. Try again later or switch networks."
         );
       } else {
         setError(`Inference failed: ${msg}`);
@@ -247,8 +246,8 @@ export default function App() {
             </span>
           </a>
 
-          {/* Center Nav */}
-          <nav className="hidden sm:flex items-center gap-7 h-full text-sm">
+          {/* Right-Aligned Nav */}
+          <nav className="flex items-center gap-5 sm:gap-7 h-full text-xs sm:text-sm">
             <button
               type="button"
               onClick={() => setActiveModal(null)}
@@ -272,49 +271,27 @@ export default function App() {
               <ArrowUpRight className="w-3.5 h-3.5 opacity-70" />
             </button>
           </nav>
-
-          {/* Right Pill */}
-          <button
-            type="button"
-            onClick={() => setActiveModal("research")}
-            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#EFF3EA] border border-[#DFE6D8] text-xs font-medium text-[#3B5447] hover:bg-[#E7EDE0] transition cursor-pointer"
-          >
-            <span className="w-1.5 h-1.5 rounded-full bg-[#3A7D5C]" />
-            Research prototype
-          </button>
         </div>
       </header>
 
       {/* Main Content */}
       <main className="flex-1 max-w-5xl w-full mx-auto px-5 sm:px-8 pt-9 pb-14 space-y-6">
         {/* Hero */}
-        <section className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.14em] uppercase text-[#4B6B5B]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#3F7A5B]" />
-              Speech Emotion Recognition
-            </div>
-            <h1 className="text-4xl sm:text-[42px] leading-[1.08] tracking-tight font-semibold text-[#1D2722]">
-              Explore emotion{" "}
-              <span className="font-serif italic font-normal text-[#1F4B3C] text-[46px] sm:text-[50px]">
-                in speech.
-              </span>
-            </h1>
-            <p className="text-sm text-[#66736C] max-w-xl">
-              A voice carries more than words. Upload or record audio to explore
-              four emotion classes.
-            </p>
+        <section className="space-y-2">
+          <div className="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.14em] uppercase text-[#4B6B5B]">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#3F7A5B]" />
+            Speech Emotion Recognition
           </div>
-
-          <button
-            type="button"
-            onClick={handleTryDemo}
-            className="self-start sm:self-center inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[#DFE4DA] text-xs font-medium text-[#2A3730] shadow-xs hover:bg-[#F4F6F1] transition cursor-pointer"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-[#3A6B56]" />
-            Try a demo
-            <ArrowUpRight className="w-3.5 h-3.5 text-[#7B8881]" />
-          </button>
+          <h1 className="text-4xl sm:text-[42px] leading-[1.08] tracking-tight font-semibold text-[#1D2722]">
+            Explore emotion{" "}
+            <span className="font-serif italic font-normal text-[#1F4B3C] text-[46px] sm:text-[50px]">
+              in speech.
+            </span>
+          </h1>
+          <p className="text-sm text-[#66736C] max-w-xl">
+            A voice carries more than words. Upload or record audio to explore
+            four emotion classes.
+          </p>
         </section>
 
         {/* Info Banner */}
@@ -339,19 +316,18 @@ export default function App() {
           </button>
         </section>
 
-        {/* 3-Step Progress Stepper */}
-        <section className="flex items-center gap-3 pt-1 text-xs">
+        {/* 2-Step Progress Stepper */}
+        <section className="flex items-center gap-4 pt-1 text-xs">
           {[
             { num: "01", step: 1, label: "Add your audio" },
             { num: "02", step: 2, label: "Run the analysis" },
-            { num: "03", step: 3, label: "Explore the results" },
           ].map((item, idx) => {
             const isActive = currentStep === item.step;
             const isDone = currentStep > item.step;
             return (
               <div
                 key={item.num}
-                className={`flex items-center gap-2.5 ${idx < 2 ? "flex-1" : ""}`}
+                className={`flex items-center gap-3 ${idx === 0 ? "flex-1" : ""}`}
               >
                 <div className="flex items-center gap-2 shrink-0">
                   <span
@@ -366,14 +342,14 @@ export default function App() {
                     {isDone ? <Check className="w-3 h-3" /> : item.num}
                   </span>
                   <span
-                    className={`hidden sm:inline font-medium ${
+                    className={`font-medium ${
                       isActive || isDone ? "text-[#26352E]" : "text-[#8A968F]"
                     }`}
                   >
                     {item.label}
                   </span>
                 </div>
-                {idx < 2 && <div className="h-px flex-1 bg-[#E4E8DF]" />}
+                {idx === 0 && <div className="h-px flex-1 bg-[#E4E8DF]" />}
               </div>
             );
           })}
@@ -596,7 +572,7 @@ export default function App() {
                 {isLoading ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Analyzing on GPU...</span>
+                    <span>Analyzing audio...</span>
                   </>
                 ) : (
                   <>
@@ -636,7 +612,7 @@ export default function App() {
                 ) : result ? (
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#EDF4EA] border border-[#D8E6D2] text-[11px] font-medium text-[#245340]">
                     <span className="w-1.5 h-1.5 rounded-full bg-[#2E7D5B]" />
-                    Live
+                    Live inference
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#F3F5F0] border border-[#E3E7DE] text-[11px] font-medium text-[#6B7971]">
@@ -841,8 +817,8 @@ export default function App() {
                   Direct audio. Your control.
                 </h3>
                 <p className="text-xs text-[#707D76] leading-relaxed">
-                  Recordings go straight from your browser to HuggingFace Spaces inference.
-                  Replace or remove your clip anytime.
+                  Recordings are sent securely for model inference. Replace or
+                  remove your clip anytime.
                 </p>
               </div>
             </div>
@@ -953,7 +929,7 @@ export default function App() {
                     3. Explore the scores
                   </h3>
                   <p className="text-xs text-[#6C7972] leading-relaxed">
-                    Select Analyze emotion to run live inference on Hugging Face
+                    Select Analyze emotion to run inference on Hugging Face
                     Spaces and inspect the probability distribution across four
                     emotion classes.
                   </p>
